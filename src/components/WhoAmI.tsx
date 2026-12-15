@@ -5,6 +5,7 @@ import {
   type PointerEvent,
 } from "react";
 import { useNavigate } from "react-router-dom";
+import { gsap, ScrollTrigger, SplitText, MQ } from "@/lib/gsap";
 
 const BRANCHES = [
   {
@@ -54,65 +55,131 @@ const WhoAmI = () => {
     const yard = assemblyRef.current;
     if (!section || !yard) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mobile = window.matchMedia("(max-width: 760px)");
+    let cancelled = false;
+    let mm: gsap.MatchMedia | undefined;
 
-    let raf = 0;
-    let running = false;
-    let current = 0;
-    let target = 0;
+    const start = () => {
+      if (cancelled) return;
 
-    // Scroll window: starts when the yard's top edge crosses 88% of the
-    // viewport, completes when the yard is centred at 52% of the viewport.
-    const computeTarget = () => {
-      const rect = yard.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const start = vh * 0.88;
-      const end = vh * 0.52 - rect.height / 2;
-      return Math.max(0, Math.min(1, (start - rect.top) / (start - end)));
-    };
+      const kicker = section.querySelector<HTMLElement>(".identity-kicker");
+      const name = section.querySelector<HTMLElement>(".identity-name");
+      const intro = section.querySelector<HTMLElement>(".identity-intro");
+      const heading = section.querySelector<HTMLElement>(".identity-heading");
+      const cables = gsap.utils.toArray<SVGPathElement>("[data-cable]", section);
+      const pulses = gsap.utils.toArray<SVGCircleElement>("[data-pulse]", section);
+      if (!kicker || !name || !intro || !heading) return;
 
-    const apply = (v: number) => {
-      section.style.setProperty("--assembly", v.toFixed(4));
-      const r = section.getBoundingClientRect();
-      const p = Math.max(
-        -1,
-        Math.min(1, (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight),
+      mm = gsap.matchMedia();
+      mm.add(
+        {
+          reduce: MQ.reduce,
+          desktop: `${MQ.motion} and (min-width: 761px)`,
+          mobile: `${MQ.motion} and (max-width: 760px)`,
+        },
+        (ctx) => {
+          const { reduce, desktop } = ctx.conditions as { reduce: boolean; desktop: boolean };
+
+          // Reduced motion: everything assembled and still.
+          if (reduce) {
+            gsap.set(section, { "--assembly": 1, "--section-parallax": "0px" });
+            gsap.set(cables, { drawSVG: "0% 100%" });
+            gsap.set(pulses, { opacity: 0 });
+            return;
+          }
+
+          // Heading reveal (desktop and mobile)
+          const split = new SplitText(name, { type: "lines,chars", mask: "lines" });
+          const trigger = { trigger: heading, start: "top 80%", toggleActions: "play none none reverse" };
+          gsap.from(split.chars, {
+            yPercent: 110,
+            duration: 1,
+            ease: "power4.out",
+            stagger: 0.05,
+            scrollTrigger: trigger,
+          });
+          gsap.from([kicker, intro], {
+            y: 20,
+            autoAlpha: 0,
+            duration: 0.8,
+            ease: "power3.out",
+            stagger: 0.15,
+            scrollTrigger: trigger,
+          });
+
+          if (desktop) {
+            // The two outer containers slide in as you scroll (drives --assembly in the CSS).
+            gsap.fromTo(
+              section,
+              { "--assembly": 0 },
+              {
+                "--assembly": 1,
+                ease: "none",
+                scrollTrigger: { trigger: yard, start: "top 88%", end: "center 52%", scrub: 0.6 },
+              },
+            );
+
+            // Gentle drift of the whole block while the section passes.
+            gsap.fromTo(
+              section,
+              { "--section-parallax": "24px" },
+              {
+                "--section-parallax": "-24px",
+                ease: "none",
+                scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: true },
+              },
+            );
+
+            // Cables draw outward from the middle container as the others dock.
+            const wires = gsap.timeline({
+              defaults: { ease: "none", duration: 1 },
+              scrollTrigger: { trigger: yard, start: "top 88%", end: "center 52%", scrub: 0.6 },
+            });
+            wires
+              .fromTo(cables, { drawSVG: "0% 0%" }, { drawSVG: "0% 100%" }, 0)
+              .to(pulses, { opacity: 1, duration: 0.15 }, 0.85);
+
+            // Power pulses travel along the cables while the yard is on screen.
+            const travel = pulses.map((dot, i) =>
+              gsap.to(dot, {
+                motionPath: {
+                  path: cables[i],
+                  align: cables[i],
+                  alignOrigin: [0.5, 0.5],
+                  start: 0,
+                  end: 1,
+                },
+                duration: 2.2,
+                repeat: -1,
+                ease: "none",
+                delay: i * 0.6,
+                paused: true,
+              }),
+            );
+            gsap.set(pulses, { opacity: 0 });
+            ScrollTrigger.create({
+              trigger: yard,
+              start: "top 85%",
+              end: "bottom 10%",
+              onToggle: (self) => travel.forEach((t) => (self.isActive ? t.play() : t.pause())),
+            });
+          } else {
+            // Mobile: no assembly, cards simply stack (CSS handles the layout).
+            gsap.set(section, { "--assembly": 1, "--section-parallax": "0px" });
+          }
+
+          return () => {
+            split.revert();
+          };
+        },
       );
-      section.style.setProperty("--section-parallax", `${p * 24}px`);
     };
 
-    const tick = () => {
-      current += (target - current) * 0.14; // scrub smoothing, both directions
-      if (Math.abs(target - current) < 0.001) {
-        current = target;
-        running = false;
-      }
-      apply(current);
-      raf = running ? requestAnimationFrame(tick) : 0;
-    };
-
-    const onScroll = () => {
-      if (reduce.matches || mobile.matches) {
-        section.style.setProperty("--assembly", "1");
-        section.style.setProperty("--section-parallax", "0px");
-        return;
-      }
-      target = computeTarget();
-      if (!running) {
-        running = true;
-        raf = requestAnimationFrame(tick);
-      }
-    };
-
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    // Wait for fonts so SplitText measures the real letters.
+    document.fonts.ready.then(start);
 
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      cancelled = true;
+      mm?.revert();
     };
   }, []);
 
@@ -145,6 +212,33 @@ const WhoAmI = () => {
         </div>
 
         <div ref={assemblyRef} className="container-yard">
+          <svg
+            className="yard-cables"
+            viewBox="0 0 1000 364"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              data-cable
+              d="M 500 290 C 500 356, 167 356, 167 290"
+              fill="none"
+              stroke="hsl(var(--accent))"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              data-cable
+              d="M 500 290 C 500 356, 833 356, 833 290"
+              fill="none"
+              stroke="hsl(var(--accent))"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <circle data-pulse r={5} fill="hsl(var(--accent))" />
+            <circle data-pulse r={5} fill="hsl(var(--accent))" />
+          </svg>
           {BRANCHES.map((branch, index) => (
             <div
               key={branch.path}

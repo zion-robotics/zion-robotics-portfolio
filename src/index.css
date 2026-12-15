@@ -659,7 +659,6 @@
   width: min(100%, 1080px);
   margin-inline: auto;
   transform: translate3d(0, var(--section-parallax), 0);
-  transition: transform 80ms linear;
   will-change: transform;
 }
 
@@ -948,6 +947,22 @@
     transform: none;
     opacity: 1;
   }
+}
+
+/* Cables that link the containers */
+.container-yard { position: relative; }
+.yard-cables {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 64px);
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px hsl(var(--accent) / 0.55));
+}
+@media (max-width: 760px) {
+  .yard-cables { display: none; }
 }
 
 /* WHO I AM scroll animation helpers */
