@@ -66,15 +66,15 @@ const WhoAmI = () => {
       const intro = section.querySelector<HTMLElement>(".identity-intro");
       const heading = section.querySelector<HTMLElement>(".identity-heading");
       const cables = gsap.utils.toArray<SVGPathElement>("[data-cable]", section);
-      const pulses = gsap.utils.toArray<SVGCircleElement>("[data-pulse]", section);
+      const pulses = gsap.utils.toArray<SVGPathElement>("[data-pulse]", section);
       if (!kicker || !name || !intro || !heading) return;
 
       mm = gsap.matchMedia();
       mm.add(
         {
           reduce: MQ.reduce,
-          desktop: `${MQ.motion} and (min-width: 761px)`,
-          mobile: `${MQ.motion} and (max-width: 760px)`,
+          desktop: `${MQ.motion} and (min-width: 761px) and (min-height: 600px) and ${MQ.fine}`,
+          mobile: `${MQ.motion} and (max-width: 760px), ${MQ.motion} and (max-height: 599px), ${MQ.motion} and (hover: none)`,
         },
         (ctx) => {
           const { reduce, desktop } = ctx.conditions as { reduce: boolean; desktop: boolean };
@@ -114,7 +114,7 @@ const WhoAmI = () => {
               {
                 "--assembly": 1,
                 ease: "none",
-                scrollTrigger: { trigger: yard, start: "top 88%", end: "center 52%", scrub: 0.6 },
+                scrollTrigger: { trigger: yard, start: "top 92%", end: "center 70%", scrub: 0.6 },
               },
             );
 
@@ -132,30 +132,21 @@ const WhoAmI = () => {
             // Cables draw outward from the middle container as the others dock.
             const wires = gsap.timeline({
               defaults: { ease: "none", duration: 1 },
-              scrollTrigger: { trigger: yard, start: "top 88%", end: "center 52%", scrub: 0.6 },
+              scrollTrigger: { trigger: yard, start: "top 92%", end: "center 70%", scrub: 0.6 },
             });
             wires
               .fromTo(cables, { drawSVG: "0% 0%" }, { drawSVG: "0% 100%" }, 0)
               .to(pulses, { opacity: 1, duration: 0.15 }, 0.85);
 
-            // Power pulses travel along the cables while the yard is on screen.
-            const travel = pulses.map((dot, i) =>
-              gsap.to(dot, {
-                motionPath: {
-                  path: cables[i],
-                  align: cables[i],
-                  alignOrigin: [0.5, 0.5],
-                  start: 0,
-                  end: 1,
-                },
-                duration: 2.2,
-                repeat: -1,
-                ease: "none",
-                delay: i * 0.6,
-                paused: true,
-              }),
-            );
+            // Power pulses slide along the cables while the yard is on screen.
             gsap.set(pulses, { opacity: 0 });
+            const travel = pulses.map((pulse, i) =>
+              gsap.fromTo(
+                pulse,
+                { drawSVG: "0% 7%" },
+                { drawSVG: "93% 100%", duration: 2.2, repeat: -1, ease: "none", delay: i * 0.6, paused: true },
+              ),
+            );
             ScrollTrigger.create({
               trigger: yard,
               start: "top 85%",
@@ -163,8 +154,10 @@ const WhoAmI = () => {
               onToggle: (self) => travel.forEach((t) => (self.isActive ? t.play() : t.pause())),
             });
           } else {
-            // Mobile: no assembly, cards simply stack (CSS handles the layout).
+            // Touch and short screens: no scrub. Cards are docked, no pulses.
             gsap.set(section, { "--assembly": 1, "--section-parallax": "0px" });
+            gsap.set(cables, { drawSVG: "0% 100%" });
+            gsap.set(pulses, { opacity: 0 });
           }
 
           return () => {
@@ -236,8 +229,24 @@ const WhoAmI = () => {
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
             />
-            <circle data-pulse r={5} fill="hsl(var(--accent))" />
-            <circle data-pulse r={5} fill="hsl(var(--accent))" />
+            <path
+              data-pulse
+              d="M 500 290 C 500 356, 167 356, 167 290"
+              fill="none"
+              stroke="hsl(var(--foreground))"
+              strokeWidth={4}
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              data-pulse
+              d="M 500 290 C 500 356, 833 356, 833 290"
+              fill="none"
+              stroke="hsl(var(--foreground))"
+              strokeWidth={4}
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
           </svg>
           {BRANCHES.map((branch, index) => (
             <div
