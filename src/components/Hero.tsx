@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import ParticleCanvas from "./ParticleCanvas";
-import zionLogo from "@/assets/zion-logo.png";
+import zionLogo from "@/assets/zion.png";
 import { gsap, SplitText, MQ } from "@/lib/gsap";
 import Magnet from "./bits/Magnet";
 import CircularText from "./bits/CircularText";
