@@ -32,21 +32,21 @@ const BadgeLightbox = ({ src, alt, onClose }: Props) => {
 
   return (
     <>
-      {/* Backdrop — clicking closes */}
+      {/* Backdrop: clicking closes */}
       <div
         className="fixed inset-0 z-[300] bg-background/90 backdrop-blur-md"
         onClick={onClose}
       />
 
-      {/* Scrollable layer — sits above backdrop, does NOT block clicks on backdrop */}
+      {/* Scrollable layer: sits above backdrop, does NOT block clicks on backdrop */}
       <div
         className="fixed inset-0 z-[301] overflow-y-auto overflow-x-hidden pointer-events-none"
       >
         <div className="min-h-full flex flex-col items-center justify-center py-20 px-4 pointer-events-none">
 
-          {/* Image card — re-enables pointer events only here */}
+          {/* Image card: re-enables pointer events only here */}
           <div
-            className="pointer-events-auto w-full max-w-md rounded-2xl overflow-hidden shadow-2xl relative"
+            className="pointer-events-auto w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl relative"
             onClick={(e) => e.stopPropagation()}
           >
             <img
@@ -68,7 +68,7 @@ const BadgeLightbox = ({ src, alt, onClose }: Props) => {
         </div>
       </div>
 
-      {/* X button — fixed top right, always on top */}
+      {/* X button: fixed top right, always on top */}
       <button
         onClick={onClose}
         className="fixed top-4 right-4 z-[302] w-10 h-10 rounded-full bg-card border border-border text-muted-foreground hover:text-foreground hover:border-accent transition-all duration-200 flex items-center justify-center shadow-lg text-xl leading-none"

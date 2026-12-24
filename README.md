@@ -1,4 +1,4 @@
-# Zion Robotics — Developer Portfolio
+# Zion Robotics: Developer Portfolio
 
 ## Vision
 A cinematic, dark-themed developer portfolio that feels like deep space meets a world-class robotics lab. Electric blue and cyan glows, glassmorphism, and smooth animations throughout.
@@ -74,4 +74,4 @@ A cinematic, dark-themed developer portfolio that feels like deep space meets a 
 - EmailJS placeholder integration
 
 ## Author
-Adeogun Daniel Joseph — [Zion Robotics](https://zionrobotics.dev)
+Adeogun Daniel Joseph, [Zion Robotics](https://zionrobotics.dev)

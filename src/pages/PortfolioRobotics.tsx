@@ -92,7 +92,7 @@ const PortfolioRobotics = () => {
             <AnimatedLetters text="Hardware" step={0.07} />
           </h1>
           <p className="reveal-blur font-body text-muted-foreground text-sm sm:text-base max-w-xl">
-            Hardware builds from school and SWEP. More coming as Year 2 goes deeper.
+            Hardware builds from school and SWEP. More coming as Year 3 goes deeper.
           </p>
         </div>
       </section>
@@ -152,7 +152,7 @@ const PortfolioRobotics = () => {
 
           <div className="reveal-blur mt-10 glass-card rounded-2xl p-6 text-center border border-dashed border-border">
             <p className="font-orbitron text-sm text-muted-foreground mb-2">More builds coming</p>
-            <p className="font-body text-xs text-muted-foreground">Year 2 Mechatronics. The hardware work is just getting started.</p>
+            <p className="font-body text-xs text-muted-foreground">Year 3 Mechatronics. The hardware work is just getting started.</p>
           </div>
 
         </div>

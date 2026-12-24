@@ -7,6 +7,7 @@ import { projects } from "../data/projectsData";
 import ProjectModal from "../components/ProjectModal";
 import BadgeLightbox from "../components/BadgeLightbox";
 import AnimatedLetters from "../components/AnimatedLetters";
+import Certificates from "../components/Certificates";
 
 interface Project {
   id: number;
@@ -53,7 +54,7 @@ const PortfolioDev = () => {
             <AnimatedLetters text="Software" step={0.07} />
           </h1>
           <p className="reveal-blur font-body text-muted-foreground text-sm sm:text-base max-w-xl">
-            9 projects shipped across SaaS, hackathons, open source, and client work.
+            {projects.length} projects shipped across SaaS, hackathons, Solana, open source, and client work.
           </p>
         </div>
       </section>
@@ -85,7 +86,7 @@ const PortfolioDev = () => {
             {filtered.map((p: Project, i: number) => (
               <div key={p.id} className={`reveal-blur reveal-delay-${i % 5} glass-card tilt-card rounded-2xl p-5 md:p-6 flex flex-col group`}>
                 <div className="flex items-start justify-between mb-3">
-                  <span className="font-orbitron text-xs text-primary/50">0{i + 1}</span>
+                  <span className="font-orbitron text-xs text-primary/50">{String(i + 1).padStart(2, "0")}</span>
                   <div className="flex items-center gap-2">
                     {p.featured && (
                       <span className="text-[10px] font-body px-2 py-0.5 rounded-full border text-yellow-400 border-yellow-400/30 bg-yellow-400/5">Featured</span>
@@ -199,6 +200,8 @@ const PortfolioDev = () => {
           </div>
         </div>
       </section>
+
+      <Certificates eyebrow="Hackathons and events" />
 
       <ProjectModal project={selected} onClose={() => setSelected(null)} />
       {lightbox && <BadgeLightbox src={lightbox.src} alt={lightbox.alt} onClose={() => setLightbox(null)} />}

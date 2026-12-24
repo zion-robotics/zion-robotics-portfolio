@@ -73,8 +73,8 @@ const WhoAmI = () => {
       mm.add(
         {
           reduce: MQ.reduce,
-          desktop: `${MQ.motion} and (min-width: 761px) and (min-height: 600px) and ${MQ.fine}`,
-          mobile: `${MQ.motion} and (max-width: 760px), ${MQ.motion} and (max-height: 599px), ${MQ.motion} and (hover: none)`,
+          desktop: `${MQ.motion} and (min-width: 761px) and (min-height: 520px)`,
+          mobile: `${MQ.motion} and (max-width: 760px), ${MQ.motion} and (max-height: 519px)`,
         },
         (ctx) => {
           const { reduce, desktop } = ctx.conditions as { reduce: boolean; desktop: boolean };
@@ -107,36 +107,28 @@ const WhoAmI = () => {
           });
 
           if (desktop) {
-            // The two outer containers slide in as you scroll (drives --assembly in the CSS).
-            gsap.fromTo(
-              section,
-              { "--assembly": 0 },
-              {
-                "--assembly": 1,
-                ease: "none",
-                scrollTrigger: { trigger: yard, start: "top 92%", end: "center 70%", scrub: 0.6 },
-              },
-            );
+            // The section pins so the middle container holds still in the centre while
+            // the outer two travel in slowly from the left and right edges and dock beside it.
+            gsap.set(section, { "--assembly": 0, "--section-parallax": "0px" });
+            gsap.set(cables, { drawSVG: "0% 0%" });
 
-            // Gentle drift of the whole block while the section passes.
-            gsap.fromTo(
-              section,
-              { "--section-parallax": "24px" },
-              {
-                "--section-parallax": "-24px",
-                ease: "none",
-                scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: true },
+            const dock = gsap.timeline({
+              defaults: { ease: "none" },
+              scrollTrigger: {
+                trigger: section,
+                start: "top top",
+                end: () => `+=${Math.round(window.innerHeight * 1.8)}`,
+                pin: true,
+                scrub: 1.4,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
               },
-            );
-
-            // Cables draw outward from the middle container as the others dock.
-            const wires = gsap.timeline({
-              defaults: { ease: "none", duration: 1 },
-              scrollTrigger: { trigger: yard, start: "top 92%", end: "center 70%", scrub: 0.6 },
             });
-            wires
-              .fromTo(cables, { drawSVG: "0% 0%" }, { drawSVG: "0% 100%" }, 0)
-              .to(pulses, { opacity: 1, duration: 0.15 }, 0.85);
+            dock
+              .to(section, { "--assembly": 1, duration: 0.75, ease: "power1.inOut" }, 0)
+              .to(cables, { drawSVG: "0% 100%", duration: 0.2 }, 0.72)
+              .to(pulses, { opacity: 1, duration: 0.05 }, 0.92)
+              .to({}, { duration: 0.08 });
 
             // Power pulses slide along the cables while the yard is on screen.
             gsap.set(pulses, { opacity: 0 });
@@ -154,10 +146,21 @@ const WhoAmI = () => {
               onToggle: (self) => travel.forEach((t) => (self.isActive ? t.play() : t.pause())),
             });
           } else {
-            // Touch and short screens: no scrub. Cards are docked, no pulses.
+            // Touch and short screens: cards stack, and each one slides in from
+            // alternating sides as it enters the viewport.
             gsap.set(section, { "--assembly": 1, "--section-parallax": "0px" });
             gsap.set(cables, { drawSVG: "0% 100%" });
             gsap.set(pulses, { opacity: 0 });
+            gsap.utils.toArray<HTMLElement>(".container-position", section).forEach((el, i) => {
+              gsap.from(el, {
+                x: i % 2 === 0 ? -80 : 80,
+                rotation: i % 2 === 0 ? -4 : 4,
+                autoAlpha: 0,
+                duration: 1,
+                ease: "power3.out",
+                scrollTrigger: { trigger: el, start: "top 88%" },
+              });
+            });
           }
 
           return () => {

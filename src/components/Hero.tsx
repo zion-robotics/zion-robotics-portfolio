@@ -3,19 +3,20 @@ import { Link } from "react-router-dom";
 import ParticleCanvas from "./ParticleCanvas";
 import zionLogo from "@/assets/zion-logo.png";
 import { gsap, SplitText, MQ } from "@/lib/gsap";
+import Magnet from "./bits/Magnet";
+import CircularText from "./bits/CircularText";
 
-const ROLES = ["Web Developer", "Robotics Enthusiast", "AI Builder", "SaaS Founder"];
+const ROLES = ["Web Developer", "Robotics Enthusiast", "AI Builder", "Solana Builder", "SaaS Founder"];
 
 // depth = how far the sticker drifts while you scroll. rot = extra spin.
 const STICKERS = [
-  { label: "Mechatronics", pos: "left-[4%] top-[24%]", tilt: -8, depth: 0.9, rot: -10, tone: "bg-accent text-accent-foreground", mobile: true },
-  { label: "Fullstack + AI", pos: "right-[5%] top-[20%]", tilt: 6, depth: 1.3, rot: 12, tone: "bg-primary text-primary-foreground", mobile: true },
-  { label: "Ingenium AI", pos: "left-[44%] top-[15%]", tilt: -4, depth: 0.6, rot: 8, tone: "bg-card text-foreground border border-border", mobile: false },
-  { label: "Zion Robotics", pos: "right-[26%] top-[47%]", tilt: 5, depth: 1.1, rot: -14, tone: "bg-accent text-accent-foreground", mobile: false },
+  { label: "Mechatronics", pos: "left-[4%] top-[14%] md:left-[7%] md:top-[26%]", tilt: -8, depth: 1.2, rot: -12, tone: "bg-accent text-accent-foreground", mobile: true },
+  { label: "Fullstack + AI", pos: "right-[4%] top-[14%] md:right-[7%] md:top-[22%]", tilt: 7, depth: 1.5, rot: 14, tone: "bg-primary text-primary-foreground", mobile: true },
+  { label: "Ingenium AI", pos: "left-[9%] bottom-[20%]", tilt: 5, depth: 0.8, rot: 10, tone: "bg-card text-foreground border border-border", mobile: false },
+  { label: "Rust + Solana", pos: "right-[10%] bottom-[24%]", tilt: -6, depth: 1, rot: -10, tone: "bg-accent text-accent-foreground", mobile: false },
 ];
 
-const PATH_D =
-  "M -40 720 C 200 500, 380 840, 560 540 S 900 150, 1080 430 S 1300 780, 1500 360";
+const PATH_D = "M -40 760 C 220 560, 360 860, 600 600 S 920 180, 1100 420 S 1320 760, 1500 300";
 
 const Hero = () => {
   const rootRef = useRef<HTMLElement>(null);
@@ -23,7 +24,6 @@ const Hero = () => {
   const [displayed, setDisplayed] = useState("");
   const [deleting, setDeleting] = useState(false);
 
-  // Typewriter cycling through roles
   useEffect(() => {
     const current = ROLES[roleIndex];
     let timeout: ReturnType<typeof setTimeout>;
@@ -42,7 +42,6 @@ const Hero = () => {
     return () => clearTimeout(timeout);
   }, [displayed, deleting, roleIndex]);
 
-  // Motion: intro reveal, then (desktop) a pinned scene driven by scroll.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -60,6 +59,7 @@ const Hero = () => {
       const lineOne = root.querySelector<HTMLElement>("[data-l1]");
       const lineTwo = root.querySelector<HTMLElement>("[data-l2]");
       const portrait = root.querySelector<HTMLElement>("[data-portrait]");
+      const content = root.querySelector<HTMLElement>("[data-content]");
       const hint = root.querySelector<HTMLElement>("[data-hint]");
       if (!hold || !path || !chip || !lineOne || !lineTwo) return;
 
@@ -82,7 +82,6 @@ const Hero = () => {
         (ctx) => {
           const { reduce, desktop } = ctx.conditions as { reduce: boolean; desktop: boolean };
 
-          // Reduced motion: everything visible and still.
           if (reduce) {
             gsap.set(hold, { autoAlpha: 1 });
             gsap.set(path, { drawSVG: "0% 100%" });
@@ -93,7 +92,6 @@ const Hero = () => {
           const split = new SplitText([lineOne, lineTwo], { type: "chars" });
           const lines = [lineOne, lineTwo];
 
-          // Intro (runs on desktop and mobile)
           const intro = gsap.timeline({
             defaults: { ease: "power4.out" },
             onComplete: () => {
@@ -101,62 +99,53 @@ const Hero = () => {
             },
           });
           intro
-            .from(split.chars, { yPercent: 115, duration: 1, stagger: 0.03 }, 0)
-            .from(q("[data-fade]"), { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.4)
-            .from(q("[data-pop]"), { scale: 0, duration: 0.7, ease: "back.out(2)", stagger: 0.1 }, 0.7);
+            .from(portrait, { scale: 0.6, autoAlpha: 0, duration: 1.1, ease: "expo.out" }, 0)
+            .from(split.chars, { yPercent: 115, duration: 1, stagger: 0.025 }, 0.15)
+            .from(q("[data-fade]"), { y: 24, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.45)
+            .from(q("[data-pop]"), { scale: 0, duration: 0.7, ease: "back.out(2)", stagger: 0.1 }, 0.75)
+            .fromTo(path, { drawSVG: "0% 0%" }, { drawSVG: "0% 22%", duration: 1.6, ease: "power2.inOut" }, 0.3);
           gsap.set(hold, { autoAlpha: 1 });
 
+          // Scroll out: the line keeps drawing, the headline splits apart,
+          // the portrait recedes and the stickers drift at their own depth.
+          const out = gsap.timeline({
+            defaults: { ease: "none", duration: 1 },
+            scrollTrigger: {
+              trigger: root,
+              start: "top top",
+              end: "bottom top",
+              scrub: 0.8,
+              invalidateOnRefresh: true,
+            },
+          });
+          out
+            .fromTo(path, { drawSVG: "0% 22%" }, { drawSVG: "0% 100%", immediateRender: false }, 0)
+            .to(lineOne, { xPercent: desktop ? -10 : -4 }, 0)
+            .to(lineTwo, { xPercent: desktop ? 10 : 4 }, 0)
+            .to(portrait, { scale: 0.8, yPercent: -18, rotate: 8 }, 0)
+            .to(content, { yPercent: desktop ? -14 : -6, opacity: 0.25 }, 0);
+
+          q("[data-sticker]").forEach((el) => {
+            const depth = Number((el as HTMLElement).dataset.depth || 1);
+            const rot = Number((el as HTMLElement).dataset.rot || 0);
+            out.to(el, { y: -depth * (desktop ? 220 : 90), rotation: `+=${rot}` }, 0);
+          });
+
           if (desktop) {
-            gsap.set(chip, { opacity: 0, motionPath: motionPath(0, 0) });
-            intro.to(chip, { opacity: 1, duration: 0.4 }, 0.9);
-
-            const stretch = split.chars.filter((c) => c.textContent === "U" || c.textContent === "O");
-            const stickers = q("[data-sticker]");
-
-            const tl = gsap.timeline({
-              defaults: { ease: "none", duration: 1 },
-              scrollTrigger: {
-                trigger: root,
-                start: "top top",
-                end: () => `+=${Math.round(window.innerHeight * 1.1)}`,
-                pin: true,
-                scrub: 0.6,
-                anticipatePin: 1,
-                invalidateOnRefresh: true,
-              },
-            });
-
-            tl.fromTo(path, { drawSVG: "0% 6%" }, { drawSVG: "0% 100%" }, 0)
-              .to(chip, { motionPath: motionPath(0, 1) }, 0)
-              .to(lineOne, { xPercent: -5 }, 0)
-              .to(lineTwo, { xPercent: 5 }, 0)
-              .to(stretch, { scaleX: 1.35 }, 0)
-              .to(portrait, { scale: 0.82, yPercent: -8, rotate: 6 }, 0);
-
-            stickers.forEach((el) => {
-              const depth = Number((el as HTMLElement).dataset.depth || 1);
-              const rot = Number((el as HTMLElement).dataset.rot || 0);
-              tl.to(el, { y: -depth * 140, rotation: `+=${rot}` }, 0);
-            });
-
-            if (hint) tl.to(hint, { opacity: 0, duration: 0.15 }, 0);
-          } else {
-            // Mobile: no pinning. The line simply draws in once.
-            gsap.fromTo(
-              path,
-              { drawSVG: "0% 0%" },
-              { drawSVG: "0% 100%", duration: 1.8, ease: "power2.inOut", delay: 0.4 }
-            );
+            gsap.set(chip, { opacity: 0, motionPath: motionPath(0, 0.22) });
+            intro.to(chip, { opacity: 1, duration: 0.4 }, 1.6);
+            out.fromTo(chip, { motionPath: motionPath(0.22, 0.22) }, { motionPath: motionPath(0.22, 1), immediateRender: false }, 0);
           }
+
+          if (hint) out.to(hint, { opacity: 0, duration: 0.12 }, 0);
 
           return () => {
             split.revert();
           };
-        }
+        },
       );
     };
 
-    // Wait for fonts so SplitText measures the real letters.
     document.fonts.ready.then(start);
 
     return () => {
@@ -168,15 +157,12 @@ const Hero = () => {
   return (
     <section
       ref={rootRef}
-      className="relative flex min-h-screen flex-col overflow-hidden md:h-[100svh] md:min-h-[640px]"
+      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden"
     >
       <ParticleCanvas />
 
-      {/* Ambient orbs */}
-      <div className="absolute top-1/4 -left-32 w-[500px] h-[500px] rounded-full bg-primary/15 blur-[120px] float-y pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-32 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[120px] float-y orb-delay pointer-events-none" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 blur-[140px]" />
 
-      {/* The line that draws itself, with a chip riding the tip */}
       <svg
         className="pointer-events-none absolute inset-0 h-full w-full"
         viewBox="0 0 1440 900"
@@ -192,7 +178,7 @@ const Hero = () => {
           strokeLinecap="round"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
-          opacity={0.85}
+          opacity={0.7}
         />
         <g data-chip style={{ opacity: 0 }}>
           <rect x={-14} y={-14} width={28} height={28} rx={6} fill="hsl(var(--accent))" />
@@ -206,7 +192,6 @@ const Hero = () => {
         </g>
       </svg>
 
-      {/* Stickers */}
       {STICKERS.map((s) => (
         <div
           key={s.label}
@@ -218,20 +203,43 @@ const Hero = () => {
         >
           <span
             data-pop
-            className={`inline-block rounded-full px-4 py-2 font-exo text-[10px] uppercase tracking-[0.18em] shadow-lg md:text-xs ${s.tone}`}
+            className={`inline-block rounded-full px-3 py-1.5 font-exo text-[9px] uppercase tracking-[0.18em] shadow-lg md:px-4 md:py-2 md:text-xs ${s.tone}`}
           >
             {s.label}
           </span>
         </div>
       ))}
 
-      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between gap-10 px-6 pb-10 pt-28">
-        <p data-fade className="font-exo text-xs uppercase tracking-[0.35em] text-accent">
-          Daniel Adeogun
+      <div
+        data-content
+        className="hero-stack relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center gap-5 px-6 pb-16 pt-28 text-center md:gap-6 md:pb-20"
+      >
+        <div data-portrait className="relative">
+          <div className="hero-portrait relative flex h-36 w-36 items-center justify-center md:h-44 md:w-44">
+            <CircularText
+              text="DANIEL ADEOGUN * ZION ROBOTICS * "
+              className="absolute inset-0 text-accent/80"
+            />
+            <div className="relative h-24 w-24 overflow-hidden rounded-full border-2 border-accent/40 glow-frame md:h-32 md:w-32">
+              <img
+                src={zionLogo}
+                alt="Portrait of Daniel Adeogun"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <span className="absolute bottom-3 right-3 flex h-4 w-4 items-center justify-center rounded-full bg-background md:bottom-4 md:right-4">
+              <span className="status-dot" />
+              <span className="sr-only">Available for work</span>
+            </span>
+          </div>
+        </div>
+
+        <p data-fade className="font-exo text-[10px] uppercase tracking-[0.3em] text-accent md:text-xs">
+          Mechatronics, Year 3 at FUNAAB
         </p>
 
-        <div data-hold className="hero-hold">
-          <h1 className="hero-headline font-display text-[clamp(2.2rem,9.4vw,11rem)] font-extrabold uppercase leading-[0.88] text-foreground">
+        <div data-hold className="hero-hold w-full">
+          <h1 className="hero-headline font-display text-[clamp(2.6rem,min(9.5vw,12.5vh),9rem)] font-extrabold uppercase leading-[0.9] text-foreground">
             <span data-l1 className="hl-line">I build</span>
             <span data-l2 className="hl-line">
               things <span className="text-primary">that move.</span>
@@ -239,58 +247,52 @@ const Hero = () => {
           </h1>
         </div>
 
-        <div className="grid items-end gap-8 md:grid-cols-[1fr_auto]">
-          <div>
-            <div data-fade className="mb-4 h-7 font-exo text-base text-muted-foreground md:text-lg">
-              <span>{displayed}</span>
-              <span className="type-caret">|</span>
-            </div>
+        <div data-fade className="h-7 font-exo text-sm text-muted-foreground md:text-lg" aria-live="polite">
+          <span>{displayed}</span>
+          <span className="type-caret" aria-hidden="true">|</span>
+        </div>
 
-            <p data-fade className="mb-6 max-w-md font-body text-sm leading-relaxed text-muted-foreground md:text-base">
-              Mechatronics student by day, builder by night. I ship AI tools, web platforms, and
-              robotics projects out of Nigeria, under the Zion Robotics banner.
-            </p>
+        <p
+          data-fade
+          className="max-w-xl text-pretty font-body text-sm leading-relaxed text-muted-foreground md:text-base [@media(max-height:620px)]:hidden"
+        >
+          Mechatronics student by day, builder by night. I ship AI tools, web platforms, Solana
+          programs and robotics projects out of Nigeria, under the Zion Robotics banner.
+        </p>
 
-            <div data-fade className="flex flex-wrap gap-3">
-              <Link
-                to="/portfolio"
-                className="px-6 py-3 rounded-lg bg-primary text-primary-foreground font-body font-semibold text-sm btn-glow btn-sheen magnetic-btn"
-              >
-                View Projects
-              </Link>
-              <Link
-                to="/about"
-                className="px-6 py-3 rounded-lg border border-border text-foreground font-body font-semibold text-sm hover:border-accent hover:text-accent transition-colors"
-              >
-                About Me
-              </Link>
-              <Link
-                to="/contact"
-                className="px-6 py-3 rounded-lg border border-accent/40 text-accent font-body font-semibold text-sm btn-ghost-glow btn-sheen magnetic-btn"
-              >
-                Contact
-              </Link>
-            </div>
-          </div>
-
-          <div data-fade data-portrait className="relative flex justify-start md:justify-end">
-            <div className="relative">
-              <div className="absolute -inset-3 rounded-full border border-accent/20 spin-slow" />
-              <div className="absolute -inset-6 rounded-full border border-primary/10 spin-slow-reverse" />
-              <div className="relative h-28 w-28 overflow-hidden rounded-full border-2 border-accent/30 glow-frame md:h-44 md:w-44 lg:h-56 lg:w-56">
-                <img src={zionLogo} alt="Daniel, Zion Robotics" className="h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
-              </div>
-            </div>
-          </div>
+        <div data-fade className="flex flex-wrap items-center justify-center gap-3">
+          <Magnet>
+            <Link
+              to="/portfolio"
+              className="inline-flex rounded-full bg-primary px-6 py-3 font-body text-sm font-semibold text-primary-foreground btn-glow btn-sheen"
+            >
+              View Projects
+            </Link>
+          </Magnet>
+          <Magnet>
+            <Link
+              to="/about"
+              className="inline-flex rounded-full border border-border bg-card/40 px-6 py-3 font-body text-sm font-semibold text-foreground backdrop-blur transition-colors hover:border-accent hover:text-accent"
+            >
+              About Me
+            </Link>
+          </Magnet>
+          <Magnet>
+            <Link
+              to="/contact"
+              className="inline-flex rounded-full border border-accent/40 px-6 py-3 font-body text-sm font-semibold text-accent btn-ghost-glow btn-sheen"
+            >
+              Contact
+            </Link>
+          </Magnet>
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div data-hint className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 scroll-indicator md:block">
-        <svg className="h-5 w-5 text-accent/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7" />
-        </svg>
+      <div data-hint className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 md:flex">
+        <span className="font-exo text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Scroll</span>
+        <span className="scroll-mouse" aria-hidden="true">
+          <span />
+        </span>
       </div>
     </section>
   );

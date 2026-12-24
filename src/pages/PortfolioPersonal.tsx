@@ -13,7 +13,7 @@ const cards = [
     emoji: "🎓",
     title: "Student life",
     sub: "FUNAAB x UoPeople",
-    body: "Year 2 Mechatronics Engineering at FUNAAB in Abeokuta, also running coursework at the University of the People online. Two institutions at once is a lot. It keeps me sharp though.",
+    body: "Year 3 Mechatronics Engineering at FUNAAB in Abeokuta, also running coursework at the University of the People online. Two institutions at once is a lot. It keeps me sharp though.",
   },
   {
     emoji: "🇳🇬",

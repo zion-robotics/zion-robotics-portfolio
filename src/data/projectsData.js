@@ -1,5 +1,19 @@
 export const projects = [
   {
+    id: 10,
+    title: "MedCheck",
+    shortDescription: "On-chain drug batch verification for Nigeria, built on Solana",
+    fullDescription:
+      "Fake and substandard drugs are a real problem in Nigeria, so MedCheck checks whether a drug batch is genuine. I wrote the on-chain program with Anchor in Rust and deployed it to Solana devnet through Solana Playground. Each batch is a PDA derived from a hash of its batch code, so the raw code never goes on chain. A manufacturer signs with Phantom to register a batch and can recall it later, and only the wallet that registered a batch can recall it. Anyone can check a batch by reading the account, with no wallet or fee. The web app is Next.js on Vercel: the client builds Solana instructions and decodes account data directly with web3.js, Supabase stores scans and reports, and Firecrawl scrapes NAFDAC's public recalls page so products matching an alert are flagged even when a batch was never registered. It is live on devnet and open source, my first Solana program, and the next step is mainnet with a real pharmacy or distributor. Program (devnet): 4Y6YWxqFZWV3WVjBLmVbgTdTYU2EHdgVUY2sf4eeUj4t",
+    tags: ["Solana", "Rust", "Anchor", "Next.js", "web3.js", "Supabase", "Firecrawl"],
+    liveUrl: "https://medcheck-solana.vercel.app",
+    githubUrl: "https://github.com/zion-robotics/medcheck-solana",
+    status: "live on devnet",
+    category: "Hackathon",
+    featured: true,
+    achievement: "Dev3pack Global Hackathon, November 2026",
+  },
+  {
     id: 1,
     title: "Ingenium AI",
     shortDescription: "AI engineering ecosystem for African students",
@@ -28,7 +42,7 @@ export const projects = [
     id: 3,
     title: "StudyPal",
     shortDescription: "Offline-first AI study companion for working students",
-    fullDescription: "AI reads uploaded notes aloud in 10–15 minute sessions then runs comprehension checks. Offline-first PWA that works without internet after first load and syncs automatically. Daily Pulse shows real study coverage, streaks, and performance — no motivational filler. Built for YPIT Hackathon 2026.",
+    fullDescription: "AI reads uploaded notes aloud in 10 to 15 minute sessions then runs comprehension checks. Offline-first PWA that works without internet after first load and syncs automatically. Daily Pulse shows real study coverage, streaks, and performance, with no motivational filler. Built for YPIT Hackathon 2026.",
     tags: ["React", "PWA", "AI", "TypeScript", "Groq"],
     liveUrl: "https://studypal-your-ai-study-companion.vercel.app/",
     githubUrl: "https://github.com/zion-robotics/studypal-your-ai-study-companion",
@@ -75,7 +89,7 @@ export const projects = [
   {
     id: 7,
     title: "LitePress",
-    shortDescription: "Browser-based file utility — compression & PDF conversion",
+    shortDescription: "Browser-based file utility for compression and PDF conversion",
     fullDescription: "Runs entirely in the browser with no server uploads. Supports image compression, image-to-PDF, PDF-to-Word, and Word-to-PDF. Drag-to-reorder for unlimited images. Built with React, TypeScript, Vite, and Tailwind CSS. Open source.",
     tags: ["React", "TypeScript", "Vite", "Tailwind CSS", "Open Source"],
     liveUrl: "https://litepress.tech",
@@ -88,7 +102,7 @@ export const projects = [
     id: 8,
     title: "Bioresonance Africa",
     shortDescription: "Ecommerce & clinic site for a Lagos health clinic",
-    fullDescription: "Full ecommerce platform for a bioresonance therapy clinic in Lagos — product listings, Paystack payment integration, Sanity CMS blog, branded email, and appointment/contact system.",
+    fullDescription: "Full ecommerce platform for a bioresonance therapy clinic in Lagos: product listings, Paystack payment integration, Sanity CMS blog, branded email, and appointment/contact system.",
     tags: ["React", "Sanity CMS", "Ecommerce"],
     liveUrl: "https://www.1stbioresonanceistofafrica.com/",
     githubUrl: null,

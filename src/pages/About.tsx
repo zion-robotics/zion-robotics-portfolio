@@ -5,6 +5,8 @@ import zionpics from "@/assets/zion-pic7.png";
 import badgeCchub from "@/assets/badge-cchub.png";
 import badgeHng from "@/assets/badge-hng.jpeg";
 import BadgeLightbox from "../components/BadgeLightbox";
+import Certificates from "../components/Certificates";
+import Stickers from "../components/Stickers";
 
 
 const skillCategories = [
@@ -21,13 +23,17 @@ const skillCategories = [
     skills: ["Groq API", "OpenRouter", "Claude API", "Alibaba Cloud", "Vercel", "PWA"],
   },
   {
+    label: "Web3",
+    skills: ["Rust", "Anchor", "Solana", "web3.js", "Phantom", "Solana Playground"],
+  },
+  {
     label: "Tools",
-    skills: ["Git / GitHub", "Chrome Extensions (MV3)", "Python", "Playwright", "Paystack"],
+    skills: ["Git / GitHub", "Chrome Extensions (MV3)", "Python", "Playwright", "Paystack", "Firecrawl"],
   },
 ];
 
 const stats = [
-  { value: "9+", label: "Projects shipped" },
+  { value: "10+", label: "Projects shipped" },
   { value: "5", label: "Hackathons" },
   { value: "Top 3", label: "Inter-Varsity Competition" },
   { value: "2", label: "Universities" },
@@ -37,13 +43,17 @@ const timeline = [
   {
     year: "2026",
     items: [
+      "Moved into Year 3 of B.Eng Mechatronics Engineering at FUNAAB",
+      "Built MedCheck, a Solana program for drug batch verification, at the Dev3pack Global Hackathon (November)",
+      "Learned Rust and Anchor through the Dev3pack Solana Rust bootcamp",
+      "Attended Hacktoberfest Hack Day Abeokuta x Build54 Africa Foundation in person (October 16)",
       "Top 3 finish at the Mechatronics Inter-Varsity Competition among 9 universities in Nigeria (co-built with Nicholas Sobowale)",
-      "Built SentryAI — AI omnichannel inbox for African SMEs (Qwen Hackathon 2026)",
-      "Built StudyPal — offline-first AI study companion (YPIT Hackathon 2026)",
-      "Built EcoConnect — AI economic platform across 10 African countries (Squad Hackathon 3.0)",
-      "Built SwarmDesk — AI support dashboard with blockchain agent memory (MemForks Bounty)",
-      "Co-founded Ingenium AI — AI engineering platform for African students",
-      "Shipped LitePress — browser-based file utility (open source)",
+      "Built SentryAI, an AI omnichannel inbox for African SMEs (Qwen Hackathon 2026)",
+      "Built StudyPal, an offline-first AI study companion (YPIT Hackathon 2026)",
+      "Built EcoConnect, an AI economic platform across 10 African countries (Squad Hackathon 3.0)",
+      "Built SwarmDesk, an AI support dashboard with blockchain agent memory (MemForks Bounty)",
+      "Co-founded Ingenium AI, an AI engineering platform for African students",
+      "Shipped LitePress, a browser-based file utility (open source)",
       "Built client ecommerce site for Bioresonance Africa, Lagos",
     ],
   },
@@ -62,7 +72,7 @@ const timeline = [
     items: [
       "Started B.Eng. Mechatronics Engineering at FUNAAB",
       "Also enrolled at University of the People",
-      "Started Zion Robotics — building under this brand from day one",
+      "Started Zion Robotics, building under this brand from day one",
     ],
   },
 ];
@@ -113,13 +123,16 @@ const About = () => {
             </h1>
             <div className="font-body text-muted-foreground leading-relaxed space-y-4 text-sm md:text-base">
               <p>
-                I'm Daniel — a fullstack developer and AI application builder based in Abeokuta, Nigeria. I build production-grade web apps across the full stack: React frontends, Supabase backends, and AI integrations using Groq, OpenRouter, and Claude.
+                {"I'm Daniel, a fullstack developer and AI application builder based in Abeokuta, Nigeria. I build production-grade web apps across the full stack: React frontends, Supabase backends, and AI integrations using Groq, OpenRouter, and Claude."}
               </p>
               <p>
-                I co-founded <span className="text-accent">Ingenium AI</span>, an AI engineering platform for African students, and have shipped products across five hackathons. I also build under my own brand, <span className="text-accent">Zion Robotics</span> — tools that solve real problems for real people.
+                I co-founded <span className="text-accent">Ingenium AI</span>, an AI engineering platform for African students, and have shipped products across five hackathons. I also build under my own brand, <span className="text-accent">Zion Robotics</span>: tools that solve real problems for real people.
               </p>
               <p>
-                Outside of code, I'm a Year 2 Mechatronics Engineering student at FUNAAB, also enrolled at the University of the People. Web development funds and accelerates my long-term path into robotics and intelligent systems.
+                My blockchain experience comes from <span className="text-accent">Solana</span>. I learned Rust through the Dev3pack Solana Rust bootcamp, then built <span className="text-accent">MedCheck</span> for the Dev3pack Global Hackathon, an Anchor program on devnet that verifies drug batches so fake medicine is easier to catch in Nigeria.
+              </p>
+              <p>
+                {"Outside of code, I'm a Year 3 Mechatronics Engineering student at FUNAAB, also enrolled at the University of the People. Web development funds and accelerates my long-term path into robotics and intelligent systems."}
               </p>
             </div>
 
@@ -233,6 +246,9 @@ const About = () => {
         </div>
       </section>
 
+      <Certificates />
+      <Stickers />
+
       {/* ── Skills ───────────────────────────────────────── */}
       <section className="py-16 px-4 sm:px-6 circuit-bg">
         <div className="max-w-7xl mx-auto">
@@ -241,7 +257,7 @@ const About = () => {
             <h2 className="font-orbitron text-2xl md:text-3xl font-bold text-foreground">Skills & Tools</h2>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {skillCategories.map((cat, ci) => (
               <div key={cat.label} className={`reveal-zoom reveal-delay-${ci} glass-card rounded-2xl p-5`}>
                 <p className="font-exo text-xs tracking-[0.2em] uppercase text-accent mb-4">{cat.label}</p>
