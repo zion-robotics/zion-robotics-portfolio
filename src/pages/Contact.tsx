@@ -103,7 +103,7 @@ const Contact = () => {
       <section className="py-14 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto grid md:grid-cols-5 gap-10 md:gap-16">
 
-          {/* Form — 3 cols */}
+          {/* Form, 3 cols */}
           <div className="md:col-span-3 reveal-left">
             <div className="glass-card rounded-2xl p-6 md:p-8">
               <h2 className="font-orbitron text-lg font-bold text-foreground mb-6">Send a message</h2>
@@ -188,7 +188,7 @@ const Contact = () => {
             </div>
           </div>
 
-          {/* Sidebar — 2 cols */}
+          {/* Sidebar, 2 cols */}
           <div className="md:col-span-2 reveal-right space-y-6">
             <div className="glass-card rounded-2xl p-6">
               <h2 className="font-orbitron text-sm font-bold text-foreground mb-4">Find me on</h2>

@@ -11,7 +11,7 @@ const blocks = [
     borderColor: "border-primary/30 hover:border-primary",
     glowColor: "from-primary/10",
     desc: "Fullstack, AI tools, SaaS, hackathon projects, client work.",
-    count: "9 projects",
+    count: "10 projects",
     tags: ["React", "TypeScript", "AI", "Supabase", "Node.js"],
   },
   {
