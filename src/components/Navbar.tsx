@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, Moon, Sun, Waves } from "lucide-react";
-import zionLogo from "@/assets/zion 1.png";
+import zionLogo from "@/assets/zion.png";
 import { useTheme, type Theme } from "@/hooks/useTheme";
 import { gsap } from "@/lib/gsap";
 
