@@ -1,7 +1,7 @@
 import { useScrollReveal } from "../hooks/useScrollReveal";
 import { useState } from "react";
 import AnimatedLetters from "../components/AnimatedLetters";
-import zionpics from "@/assets/zion-pic7.png";
+import zionpics from "@/assets/zion 1.png";
 import badgeCchub from "@/assets/badge-cchub.png";
 import badgeHng from "@/assets/badge-hng.jpeg";
 import BadgeLightbox from "../components/BadgeLightbox";
